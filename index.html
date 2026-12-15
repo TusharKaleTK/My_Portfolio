@@ -13,7 +13,7 @@
 :root {
   --ink: #14161C;
   --ink-soft: #43464F;
-  --muted: #767A85;
+  --muted: #686C77;
   --line: rgba(20,22,28,0.11);
   --line-soft: rgba(20,22,28,0.07);
   --paper: #F7F7F5;
@@ -131,6 +131,209 @@ h3 { font-size: 19px; line-height: 1.3; }
   background: linear-gradient(90deg, var(--grad-blue), var(--grad-purple), var(--grad-pink), var(--grad-orange));
   transform: scaleX(0); transform-origin: left; z-index: 300;
 }
+
+
+/* ─── MOBILE NAV ─── */
+.nav-toggle {
+  display: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px;
+  background: rgba(255,255,255,0.6); cursor: pointer; align-items: center; justify-content: center;
+  flex-direction: column; gap: 5px; padding: 0;
+}
+.nav-toggle span { display: block; width: 18px; height: 1.6px; background: var(--ink); border-radius: 2px; transition: transform 0.3s ease, opacity 0.2s ease; }
+.nav.open .nav-toggle span:nth-child(1) { transform: translateY(6.6px) rotate(45deg); }
+.nav.open .nav-toggle span:nth-child(2) { opacity: 0; }
+.nav.open .nav-toggle span:nth-child(3) { transform: translateY(-6.6px) rotate(-45deg); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+/* ─── HERO KINETIC WORD ROTATION ─── */
+.kinetic-word { transition: transform 0.55s cubic-bezier(.7,0,.3,1), opacity 0.55s ease; will-change: transform; }
+.kinetic-word.out { transform: translateY(-105%); opacity: 0; }
+.kinetic-word.pre { transform: translateY(105%); opacity: 0; transition: none; }
+
+/* ─── AE-STYLE KEYFRAME TIMELINE ─── */
+.hero-morph-area {
+  position: absolute; z-index: 0; pointer-events: none;
+  top: 50%; right: 9%; transform: translateY(-50%);
+  width: min(34vw, 440px); aspect-ratio: 1 / 1;
+}
+.hero-morph-area .hero-morph-wrap { position: absolute; inset: 0; top: 0; right: 0; transform: none; width: 100%; }
+.hero-morph.js-driven { animation: heroMorphHue 26s ease-in-out infinite; }
+.timeline {
+  position: absolute; left: 6%; right: 6%; bottom: -54px; pointer-events: auto;
+  font-family: var(--font-mono); font-size: 10px; color: var(--muted); user-select: none;
+}
+.timeline-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; letter-spacing: 0.06em; }
+.timeline-layer { display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; }
+.timeline-layer::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: linear-gradient(135deg, var(--grad-purple), var(--grad-pink)); }
+.timeline-time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.timeline-track {
+  position: relative; height: 22px; border-radius: 5px; cursor: ew-resize; touch-action: none;
+  background: rgba(255,255,255,0.55); border: 1px solid var(--line);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.timeline-track::before {
+  content: ''; position: absolute; left: 8px; right: 8px; top: 50%; height: 1px; background: var(--line);
+}
+.timeline-key {
+  position: absolute; top: 50%; width: 10px; height: 10px; padding: 0; border: 1.5px solid rgba(20,22,28,0.45);
+  background: var(--paper); transform: translate(-50%, -50%) rotate(45deg); cursor: pointer; z-index: 1;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.timeline-key:hover, .timeline-key:focus-visible { border-color: var(--accent); transform: translate(-50%, -50%) rotate(45deg) scale(1.25); outline: none; }
+.timeline-key.active { background: var(--accent); border-color: var(--accent); }
+.timeline-playhead { position: absolute; top: -5px; bottom: -5px; width: 0; z-index: 2; pointer-events: none; }
+.timeline-playhead::before { content: ''; position: absolute; left: -0.75px; top: 0; bottom: 0; width: 1.5px; background: var(--accent); }
+.timeline-playhead::after {
+  content: ''; position: absolute; left: -5px; top: -4px; width: 10px; height: 8px; background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+.timeline-hint { margin-top: 6px; text-align: center; letter-spacing: 0.04em; opacity: 0.8; }
+
+/* ─── VIDEO MODAL ─── */
+.video-modal {
+  position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(10,11,16,0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.video-modal.open { opacity: 1; visibility: visible; }
+.video-modal-box {
+  position: relative; width: min(1100px, 100%); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: #000; box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  transform: scale(0.96); transition: transform 0.4s cubic-bezier(.16,1,.3,1);
+}
+.video-modal.open .video-modal-box { transform: scale(1); }
+.video-modal-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-modal-close {
+  position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); color: #fff;
+  font-size: 22px; line-height: 1; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease;
+}
+.video-modal-close:hover, .video-modal-close:focus-visible { background: rgba(255,75,38,0.25); border-color: var(--accent); outline: none; }
+.video-modal-link {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  font-size: 13px; color: rgba(255,255,255,0.7); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.3);
+}
+.video-modal-link:hover { color: #fff; }
+body.modal-open { overflow: hidden; }
+
+
+/* ─── CASE TITLES & VARIED HOVER REVEALS ─── */
+.case-copy h3 { font-size: clamp(22px, 2.2vw, 26px); line-height: 1.22; }
+.case-thumb-img { transition: transform 0.9s cubic-bezier(.16,1,.3,1), filter 0.6s ease, clip-path 0.8s cubic-bezier(.16,1,.3,1); }
+.case-thumb.g-brand:hover .case-thumb-img { transform: scale(1.07); }
+.case-thumb.g-ai:hover .case-thumb-img { transform: scale(1.05); filter: saturate(1.3) contrast(1.05); }
+.case-thumb.g-learning:hover .case-thumb-img { transform: scale(1.08) translateX(-2.5%); }
+.case-thumb.g-social:hover .case-thumb-img { transform: scale(1.07) rotate(-1.2deg); }
+.case-thumb.g-enterprise .case-thumb-img { clip-path: inset(0 0 0 0 round 0); }
+.case-thumb.g-enterprise:hover .case-thumb-img { transform: scale(1.04); clip-path: inset(4% 4% 4% 4% round 10px); }
+.case-thumb .sheen {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.22) 50%, transparent 65%);
+  transform: translateX(-110%); transition: transform 0.9s cubic-bezier(.16,1,.3,1);
+}
+.case-thumb:hover .sheen { transform: translateX(110%); }
+
+/* ─── PER-CASE PROCESS STRIP ─── */
+.case-process { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin-top: -2px; }
+.case-process .ps {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 6px; opacity: 0.35;
+  transition: opacity 0.5s ease, color 0.5s ease;
+}
+.case-process .ps::before {
+  content: ''; width: 7px; height: 7px; transform: rotate(45deg); border: 1.3px solid currentColor; border-radius: 1px;
+  transition: background 0.5s ease, border-color 0.5s ease;
+}
+.case-process .arrow { color: var(--line); font-size: 11px; margin: 0 2px; }
+.case-row.in .case-process .ps { opacity: 1; color: var(--ink-soft); }
+.case-row.in .case-process .ps::before { background: var(--accent); border-color: var(--accent); }
+.case-row.in .case-process .ps:nth-of-type(1) { transition-delay: 0.35s; }
+.case-row.in .case-process .ps:nth-of-type(2) { transition-delay: 0.6s; }
+.case-row.in .case-process .ps:nth-of-type(3) { transition-delay: 0.85s; }
+.case-row.in .case-process .ps:nth-of-type(4) { transition-delay: 1.1s; }
+.case-row.in .case-process .ps:nth-of-type(5) { transition-delay: 1.35s; }
+.case-row.in .case-process .ps::before { transition-delay: inherit; }
+
+/* ─── CLIENT STRIP ─── */
+.client-strip { padding: 26px 0; border-top: 1px solid var(--line); }
+.client-strip .wrap { display: flex; align-items: center; justify-content: center; gap: 14px 44px; flex-wrap: wrap; }
+.client-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.client-name {
+  font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em;
+  color: rgba(20,22,28,0.42); transition: color 0.25s ease;
+}
+.client-name:hover { color: var(--ink); }
+.client-strip + .cap-band { border-top: 1px solid var(--line); }
+
+/* ─── ABOUT PORTRAIT ─── */
+.about-portrait {
+  margin-top: 28px; width: 200px; aspect-ratio: 4 / 5; border-radius: 16px; padding: 3px;
+  background: linear-gradient(135deg, var(--grad-blue), var(--grad-purple) 40%, var(--grad-pink) 70%, var(--grad-orange));
+  position: relative;
+}
+.about-portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 13px; display: block; background: var(--card); }
+.about-portrait::after {
+  content: 'Tushar Kale'; position: absolute; left: 14px; bottom: 12px; font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: rgba(20,22,28,0.55);
+  padding: 4px 9px; border-radius: 20px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
+/* ─── CONTACT GLOW (matches stats band) ─── */
+.contact { position: relative; overflow: hidden; }
+.contact::before {
+  content: ''; position: absolute; width: 760px; height: 760px; border-radius: 50%;
+  background: radial-gradient(circle, var(--grad-purple), transparent 70%);
+  opacity: 0.16; bottom: -380px; right: -160px; filter: blur(40px); pointer-events: none;
+}
+.contact::after {
+  content: ''; position: absolute; width: 520px; height: 520px; border-radius: 50%;
+  background: radial-gradient(circle, var(--grad-orange), transparent 70%);
+  opacity: 0.08; top: -260px; left: -120px; filter: blur(40px); pointer-events: none;
+}
+
+/* ─── FOOTER BACK TO TOP ─── */
+.to-top {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink-soft);
+  font-weight: 600; border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; transition: color 0.2s, border-color 0.2s;
+}
+.to-top:hover { color: var(--accent); border-color: var(--accent-line); }
+
+/* ─── INTERACTIVE AI WORKFLOW ─── */
+.flow-step { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+.flow-step:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 6px; border-radius: 8px; }
+.flow-step .flow-lbl { transition: color 0.3s ease; }
+.flow-step.active .flow-lbl { color: var(--accent); }
+.flow.animate .flow-step.active .flow-dot { transform: scale(1.5); }
+.flow-dot { transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease; }
+.flow.animate .flow-line-fill { width: var(--fill, 96%); transition: width 0.7s cubic-bezier(.4,0,.2,1); }
+.flow-detail {
+  margin-top: 40px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: stretch;
+  opacity: 0; transform: translateY(8px); transition: opacity 0.6s ease 1s, transform 0.6s ease 1s;
+}
+.flow.animate + .flow-detail { opacity: 1; transform: none; }
+.flow-card {
+  border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: var(--paper);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.flow-card .fc-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.flow-card .fc-text { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.35; }
+.flow-card.out { border-color: var(--accent-line); background: var(--accent-soft); }
+.flow-card.out .fc-label { color: var(--accent); }
+.flow-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 140px; text-align: center; }
+.flow-mid .fm-arrow { font-size: 22px; color: var(--accent); }
+.flow-mid .fm-tools { font-size: 12.5px; color: var(--muted); }
+.flow-detail.swap .flow-card, .flow-detail.swap .flow-mid { opacity: 0; transform: translateY(4px); }
+.flow-mid, .flow-card { transition: opacity 0.25s ease, transform 0.25s ease; }
+.flow-desc { grid-column: 1 / -1; font-size: 15px; color: var(--ink-soft); text-align: center; max-width: 640px; margin: 4px auto 0; transition: opacity 0.25s ease; }
+.flow-detail.swap .flow-desc { opacity: 0; }
+.flow-controls { grid-column: 1 / -1; display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
+.flow-btn {
+  font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 8px 14px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.flow-btn:hover, .flow-btn:focus-visible { border-color: var(--accent-line); color: var(--accent); outline: none; }
+.flow-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
 /* ─── SECTION SCAFFOLDING ─── */
 .section { padding: 96px 0; position: relative; }
@@ -470,6 +673,10 @@ h3 { font-size: 19px; line-height: 1.3; }
 .marquee-track span b { color: var(--ink); font-weight: 600; }
 .marquee-track .sep { color: var(--accent); font-weight: 400; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track.rev { animation-direction: reverse; }
+.skill-marquee-label.tools-label { margin-top: 32px; }
+.cap-lead { margin-top: 18px; padding-left: 16px; border-left: 2px solid var(--accent); }
+.cap-lead .lead-label { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
 
 /* ─── CONTACT ─── */
 .contact { background: var(--ink); color: #fff; }
@@ -500,6 +707,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 #work-list .case-row:nth-child(3) { transition-delay: 0.06s; }
 #work-list .case-row:nth-child(4) { transition-delay: 0.06s; }
 #work-list .case-row:nth-child(5) { transition-delay: 0.06s; }
+#work-list .case-row:nth-child(6) { transition-delay: 0.06s; }
 
 /* ─── RESPONSIVE ─── */
 @media (max-width: 900px) {
@@ -507,9 +715,16 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .hero {
     background: linear-gradient(160deg, rgba(59,111,240,0.10), rgba(139,92,246,0.09) 35%, rgba(236,72,153,0.08) 65%, rgba(255,122,69,0.09));
   }
-  .hero-morph-wrap {
+  .hero-morph-area {
     right: auto; left: 50%; top: 60%; transform: translate(-50%, -50%);
     width: min(52vw, 300px);
+  }
+  .timeline { display: none; }
+  .flow-detail { grid-template-columns: 1fr; gap: 12px; }
+  .flow-mid { flex-direction: row; min-width: 0; }
+  .flow-mid .fm-arrow { transform: rotate(90deg); }
+  .about-portrait { width: 160px; }
+  .hero-morph-wrap {
     -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, black 45%, transparent 85%);
     mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, black 45%, transparent 85%);
   }
@@ -532,7 +747,22 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 }
 @media (max-width: 680px) {
   .wrap { padding: 0 20px; }
-  .nav-links { display: none; }
+  .nav-toggle { display: inline-flex; }
+  .nav-links {
+    display: flex; flex-direction: column; align-items: stretch; gap: 0;
+    position: absolute; top: 100%; left: 12px; right: 12px; margin-top: 8px;
+    background: rgba(247,247,245,0.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); border-radius: 12px; padding: 8px; box-shadow: 0 18px 40px rgba(20,22,28,0.12);
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+  }
+  .nav.open .nav-links { opacity: 1; visibility: visible; transform: translateY(0); }
+  .nav-links a { padding: 13px 14px; font-size: 15px; border-bottom: none; border-radius: 8px; }
+  .nav-links a:hover, .nav-links a.active { background: var(--accent-soft); color: var(--accent); }
+  .nav.open { background: rgba(247,247,245,0.92); }
+  .nav .wrap { position: relative; }
+  .nav-resume { padding: 8px 12px; }
+  .video-modal { padding: 12px; }
   .section { padding: 64px 0; }
   .hero { padding-top: 128px; }
   .cred-grid { grid-template-columns: 1fr; row-gap: 28px; }
@@ -562,13 +792,16 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 <header class="nav">
   <div class="wrap">
     <a class="nav-name" href="#top"><img class="nav-avatar" src="img/profile.jpg" alt="" onerror="this.remove()">Tushar Kale</a>
-    <nav class="nav-links">
+    <nav class="nav-links" id="navLinks">
       <a href="#work">Work</a>
       <a href="#workflow">AI Workflow</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a class="nav-resume" href="https://drive.google.com/file/d/1Rq0ocYDjzaRNBsERKKpEvhjD7SNrWclH/view" target="_blank" rel="noopener">Résumé ↗</a>
+    <div class="nav-right">
+      <a class="nav-resume" href="https://drive.google.com/file/d/1Rq0ocYDjzaRNBsERKKpEvhjD7SNrWclH/view" target="_blank" rel="noopener">Résumé ↗</a>
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+    </div>
   </div>
 </header>
 
@@ -582,15 +815,19 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
       <div class="orb o3"></div>
       <div class="orb o4"></div>
     </div>
-    <div class="hero-morph-wrap">
-      <div class="hero-morph" id="heroMorph" aria-hidden="true"></div>
-      <div class="hero-morph-scrub" role="group" aria-label="Preview a shape keyframe">
-        <button class="hero-morph-dot" type="button" data-shape="circle" aria-label="Circle" title="Circle"></button>
-        <button class="hero-morph-dot" type="button" data-shape="triangle" aria-label="Triangle" title="Triangle"></button>
-        <button class="hero-morph-dot" type="button" data-shape="square" aria-label="Square" title="Square"></button>
-        <button class="hero-morph-dot" type="button" data-shape="pentagon" aria-label="Pentagon" title="Pentagon"></button>
-        <button class="hero-morph-dot" type="button" data-shape="hexagon" aria-label="Hexagon" title="Hexagon"></button>
-        <button class="hero-morph-dot" type="button" data-shape="star" aria-label="Star" title="Star"></button>
+    <div class="hero-morph-area">
+      <div class="hero-morph-wrap">
+        <div class="hero-morph" id="heroMorph" aria-hidden="true"></div>
+      </div>
+      <div class="timeline" id="morphTimeline">
+        <div class="timeline-head">
+          <span class="timeline-layer">Shape Layer 1 · Path</span>
+          <span class="timeline-time" id="timelineTime">0:00:00</span>
+        </div>
+        <div class="timeline-track" id="timelineTrack" role="slider" tabindex="0" aria-label="Scrub the shape animation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="timeline-playhead" id="timelinePlayhead"></div>
+        </div>
+        <div class="timeline-hint">Drag the playhead or click a keyframe</div>
       </div>
     </div>
     <div class="wrap">
@@ -607,6 +844,18 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
     </div>
   </section>
 
+  <!-- ─── CLIENT STRIP ─── -->
+  <div class="client-strip reveal" aria-label="Brands worked on">
+    <div class="wrap">
+      <span class="client-label">Brands I've worked on</span>
+      <span class="client-name">Cisco</span>
+      <span class="client-name">Google</span>
+      <span class="client-name">Nike</span>
+      <span class="client-name">Mindtickle</span>
+      <span class="client-name">Cognizant</span>
+    </div>
+  </div>
+
   <!-- ─── CAPABILITY BAND ─── -->
   <div class="cap-band">
     <div class="wrap">
@@ -621,14 +870,15 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
       <div class="section-head reveal">
         <div class="eyebrow">Selected Work</div>
         <div class="mask-reveal reveal"><h2>Case studies from recent projects.</h2></div>
-        <p>Four projects across motion, AI video and enterprise storytelling.</p>
+        <p>Five projects across motion, AI video and enterprise storytelling.</p>
       </div>
 
       <div id="work-list">
 
         <article class="case-row reveal" data-index="01">
-          <a class="case-thumb g-brand" href="https://www.behance.net/gallery/202013661/Motion-Graphic-Work" target="_blank" rel="noopener" data-cursor="Play">
-            <img class="case-thumb-img" src="img/01.jpeg" alt="" onerror="this.remove()">
+          <a class="case-thumb g-brand" data-video="" href="https://www.behance.net/gallery/202013661/Motion-Graphic-Work" target="_blank" rel="noopener" data-cursor="Play">
+            <img class="case-thumb-img" src="img/01.jpeg" alt="Product launch motion reels" onerror="this.remove()">
+            <span class="sheen" aria-hidden="true"></span>
             <span class="case-play">▶</span>
             <span class="frame-corner tl"></span>
             <span class="frame-corner br"></span>
@@ -637,6 +887,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
             <div class="case-meta"><span class="case-num">01</span><span class="case-cat">Motion Graphics</span></div>
             <h3>Product &amp; Brand Motion Reels</h3>
             <p class="case-role">Motion Graphic Designer · Cisco, via MindTickle · After Effects, Illustrator</p>
+            <div class="case-process" aria-label="Process"><span class="ps">Brief</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Storyboard</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Styleframes</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Animation</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Delivery</span></div>
             <p class="case-desc">Product launches and campaigns needed a consistent, high-impact visual identity — so I designed a series of dynamic brand motion reels turning campaign messaging into short animated visual narratives.</p>
             <p class="case-outcome"><span class="outcome-label">Outcome</span> Contributed to a launch campaign that drove a 90% improvement in trial conversion rate — recognized with MindTickle's Momentum Award.</p>
             <a class="case-link" href="https://www.behance.net/gallery/202013661/Motion-Graphic-Work" target="_blank" rel="noopener" data-cursor="Open">View project ↗</a>
@@ -644,8 +895,9 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         </article>
 
         <article class="case-row reverse reveal" data-index="02">
-          <a class="case-thumb g-ai" href="https://www.behance.net/gallery/234758411/AI-projects" target="_blank" rel="noopener" data-cursor="Play">
-            <img class="case-thumb-img" src="img/02.jpeg" alt="" onerror="this.remove()">
+          <a class="case-thumb g-ai" data-video="" href="https://www.behance.net/gallery/234758411/AI-projects" target="_blank" rel="noopener" data-cursor="Play">
+            <img class="case-thumb-img" src="img/02.jpeg" alt="AI-assisted video production samples" onerror="this.remove()">
+            <span class="sheen" aria-hidden="true"></span>
             <span class="case-play">▶</span>
             <span class="frame-corner tl"></span>
             <span class="frame-corner br"></span>
@@ -654,6 +906,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
             <div class="case-meta"><span class="case-num">02</span><span class="case-cat">AI Video</span></div>
             <h3>AI-Assisted Video Production</h3>
             <p class="case-role">Motion Designer, AI Creative Workflow · Claude, Google Flow, ElevenLabs</p>
+            <div class="case-process" aria-label="Process"><span class="ps">Brief</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Prompting</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Generation</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Voiceover</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Composite</span></div>
             <p class="case-desc">Growing content demand meant traditional animation timelines couldn't keep pace with delivery needs — so I built an AI-assisted pipeline covering concept, ideation, generation and voiceover, composited in After Effects.</p>
             <p class="case-outcome"><span class="outcome-label">Outcome</span> Faster turnaround on video content without compromising production quality.</p>
             <a class="case-link" href="https://www.behance.net/gallery/234758411/AI-projects" target="_blank" rel="noopener" data-cursor="Open">View project ↗</a>
@@ -661,8 +914,9 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         </article>
 
         <article class="case-row reveal" data-index="03">
-          <a class="case-thumb g-learning" href="https://www.behance.net/gallery/246011493/E-learning-design-mockups" target="_blank" rel="noopener" data-cursor="Play">
-            <img class="case-thumb-img" src="img/03.jpeg" alt="" onerror="this.remove()">
+          <a class="case-thumb g-learning" data-video="" href="https://www.behance.net/gallery/246011493/E-learning-design-mockups" target="_blank" rel="noopener" data-cursor="Play">
+            <img class="case-thumb-img" src="img/03.jpeg" alt="Enterprise e-learning design mockups" onerror="this.remove()">
+            <span class="sheen" aria-hidden="true"></span>
             <span class="case-play">▶</span>
             <span class="frame-corner tl"></span>
             <span class="frame-corner br"></span>
@@ -671,6 +925,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
             <div class="case-meta"><span class="case-num">03</span><span class="case-cat">Enterprise Learning</span></div>
             <h3>Enterprise Learning &amp; Sales Enablement</h3>
             <p class="case-role">Instructional Motion Designer · After Effects, Illustrator, Figma</p>
+            <div class="case-process" aria-label="Process"><span class="ps">Brief</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Storyboard</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Mockups</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Animation</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Delivery</span></div>
             <p class="case-desc">Enterprise workflows and sales concepts were hard for learners to absorb from static material — so I designed motion-led e-learning mockups breaking multi-step concepts into clear visual stories.</p>
             <p class="case-outcome"><span class="outcome-label">Outcome</span> Used in enterprise learning and sales enablement programs for a global sales organization — earned client appreciation from Cisco.</p>
             <a class="case-link" href="https://www.behance.net/gallery/246011493/E-learning-design-mockups" target="_blank" rel="noopener" data-cursor="Open">View project ↗</a>
@@ -678,8 +933,9 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         </article>
 
         <article class="case-row reverse reveal" data-index="04">
-          <a class="case-thumb g-social" href="https://www.behance.net/gallery/222092547/Social-Media-posts" target="_blank" rel="noopener" data-cursor="Play">
-            <img class="case-thumb-img" src="img/04.jpeg" alt="" onerror="this.remove()">
+          <a class="case-thumb g-social" data-video="" href="https://www.behance.net/gallery/222092547/Social-Media-posts" target="_blank" rel="noopener" data-cursor="Play">
+            <img class="case-thumb-img" src="img/04.jpeg" alt="Social media reels and posts" onerror="this.remove()">
+            <span class="sheen" aria-hidden="true"></span>
             <span class="case-play">▶</span>
             <span class="frame-corner tl"></span>
             <span class="frame-corner br"></span>
@@ -688,6 +944,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
             <div class="case-meta"><span class="case-num">04</span><span class="case-cat">Social Media</span></div>
             <h3>Social Content Design</h3>
             <p class="case-role">Motion &amp; Social Content Designer · After Effects, Premiere Pro, Photoshop</p>
+            <div class="case-process" aria-label="Process"><span class="ps">Brief</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Concept</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Design</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Animate</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Publish</span></div>
             <p class="case-desc">Brand content needed to stop the scroll across platforms — so I produced short-form reels, stories and visual assets tailored to each audience.</p>
             <p class="case-outcome"><span class="outcome-label">Outcome</span> Supported ongoing brand awareness content across social channels.</p>
             <a class="case-link" href="https://www.behance.net/gallery/222092547/Social-Media-posts" target="_blank" rel="noopener" data-cursor="Open">View project ↗</a>
@@ -695,8 +952,9 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         </article>
 
         <article class="case-row reveal" data-index="05">
-          <a class="case-thumb g-enterprise" href="https://www.behance.net/tusharkaleTK/projects" target="_blank" rel="noopener" data-cursor="Play">
-            <img class="case-thumb-img" src="img/05.jpeg" alt="" onerror="this.remove()">
+          <a class="case-thumb g-enterprise" data-video="" href="https://www.behance.net/tusharkaleTK/projects" target="_blank" rel="noopener" data-cursor="Play">
+            <img class="case-thumb-img" src="img/05.jpeg" alt="Enterprise motion and learning design work" onerror="this.remove()">
+            <span class="sheen" aria-hidden="true"></span>
             <span class="case-play">▶</span>
             <span class="frame-corner tl"></span>
             <span class="frame-corner br"></span>
@@ -705,6 +963,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
             <div class="case-meta"><span class="case-num">05</span><span class="case-cat">Global Brand Systems</span></div>
             <h3>Enterprise Motion &amp; Learning Systems</h3>
             <p class="case-role">Visual Designer · Cognizant — clients included Google, Nike · After Effects, Illustrator, Adobe XD, Storyline</p>
+            <div class="case-process" aria-label="Process"><span class="ps">Brief</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Storyboard</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Style Guide</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Motion Library</span><span class="arrow" aria-hidden="true">→</span><span class="ps">Rollout</span></div>
             <p class="case-desc">Global enterprise accounts needed high-fidelity motion graphics and immersive training content that stayed strictly on-brand across multiple product lines — so I built structured storyboards, reusable motion libraries and standardized style guides that let the work scale without breaking consistency.</p>
             <p class="case-outcome"><span class="outcome-label">Outcome</span> Boosted learner completion rates and helped scale a reusable design system across enterprise accounts.</p>
             <a class="case-link" href="https://www.behance.net/tusharkaleTK/projects" target="_blank" rel="noopener" data-cursor="Open">Browse Full Portfolio ↗</a>
@@ -733,8 +992,8 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
           <div class="cred-lbl">Primary Client<span>via MindTickle</span></div>
         </div>
         <div class="cred-item reveal">
-          <div class="cred-num text-stat">Pune</div>
-          <div class="cred-lbl">Based In<span>India</span></div>
+          <div class="cred-num" data-count data-target="8" data-prefix="7–">0</div>
+          <div class="cred-lbl">Designers Led<span>Motion &amp; graphic team</span></div>
         </div>
       </div>
     </div>
@@ -745,7 +1004,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   <section class="section alt" id="workflow">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="eyebrow">Differentiator</div>
+        <div class="eyebrow">How I Work</div>
         <div class="mask-reveal reveal"><h2>An AI-assisted creative pipeline.</h2></div>
         <p>Integrated into real client work, stage by stage — not experimented with in isolation.</p>
       </div>
@@ -753,12 +1012,22 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
       <div class="flow" id="flowSteps">
         <div class="flow-line"></div>
         <div class="flow-line-fill"></div>
-        <div class="flow-grid">
-          <div class="flow-step"><div class="flow-n">01</div><div class="flow-dot"></div><div class="flow-lbl">Concept</div><div class="flow-tools">Claude · Gemini</div></div>
-          <div class="flow-step"><div class="flow-n">02</div><div class="flow-dot"></div><div class="flow-lbl">Ideation</div><div class="flow-tools">Claude · Google Flow Image Gen</div></div>
-          <div class="flow-step"><div class="flow-n">03</div><div class="flow-dot"></div><div class="flow-lbl">Generation</div><div class="flow-tools">Google Flow (Veo) · Runway</div></div>
-          <div class="flow-step"><div class="flow-n">04</div><div class="flow-dot"></div><div class="flow-lbl">Voice</div><div class="flow-tools">ElevenLabs</div></div>
-          <div class="flow-step"><div class="flow-n">05</div><div class="flow-dot"></div><div class="flow-lbl">Compositing</div><div class="flow-tools">After Effects · Premiere Pro</div></div>
+        <div class="flow-grid" role="tablist" aria-label="AI pipeline stages">
+          <button class="flow-step" type="button" role="tab" data-stage="0" aria-selected="false"><div class="flow-n">01</div><div class="flow-dot"></div><div class="flow-lbl">Concept</div><div class="flow-tools">Claude · Gemini</div></button>
+          <button class="flow-step" type="button" role="tab" data-stage="1" aria-selected="false"><div class="flow-n">02</div><div class="flow-dot"></div><div class="flow-lbl">Ideation</div><div class="flow-tools">Claude · Google Flow Image Gen</div></button>
+          <button class="flow-step" type="button" role="tab" data-stage="2" aria-selected="false"><div class="flow-n">03</div><div class="flow-dot"></div><div class="flow-lbl">Generation</div><div class="flow-tools">Google Flow (Veo) · Runway</div></button>
+          <button class="flow-step" type="button" role="tab" data-stage="3" aria-selected="false"><div class="flow-n">04</div><div class="flow-dot"></div><div class="flow-lbl">Voice</div><div class="flow-tools">ElevenLabs</div></button>
+          <button class="flow-step" type="button" role="tab" data-stage="4" aria-selected="false"><div class="flow-n">05</div><div class="flow-dot"></div><div class="flow-lbl">Compositing</div><div class="flow-tools">After Effects · Premiere Pro</div></button>
+        </div>
+      </div>
+      <div class="flow-detail" id="flowDetail" aria-live="polite">
+        <div class="flow-card in"><div class="fc-label">Input</div><div class="fc-text" id="fdIn"></div></div>
+        <div class="flow-mid"><span class="fm-arrow">→</span><span class="fm-tools" id="fdTools"></span></div>
+        <div class="flow-card out"><div class="fc-label">Output</div><div class="fc-text" id="fdOut"></div></div>
+        <p class="flow-desc" id="fdDesc"></p>
+        <div class="flow-controls">
+          <button class="flow-btn" type="button" id="flowAuto" aria-pressed="true">❚❚ Pause</button>
+          <button class="flow-btn" type="button" id="flowReplay">↺ Replay</button>
         </div>
       </div>
     </div>
@@ -771,10 +1040,12 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         <div class="section-head reveal">
           <div class="eyebrow">Capabilities</div>
           <div class="mask-reveal reveal"><h2>Motion design, grounded in production craft.</h2></div>
+          <div class="about-portrait"><img src="img/profile.jpg" alt="Portrait of Tushar Kale" loading="lazy" onerror="this.parentNode.remove()"></div>
         </div>
 
         <div class="reveal">
-          <p class="cap-bio">Crafting stories through movement, color and structure — bringing ideas to life with purposeful animation and thoughtful visual design, where every frame carries intent. Alongside project work, I lead and mentor a creative team of 7–8 motion and graphic designers.</p>
+          <p class="cap-bio">Crafting stories through movement, color and structure — bringing ideas to life with purposeful animation and thoughtful visual design, where every frame carries intent.</p>
+          <p class="cap-bio cap-lead"><span class="lead-label">Team Leadership</span>Alongside hands-on project work, I lead and mentor a creative team of 7–8 motion and graphic designers — setting creative direction, reviewing work for quality and brand consistency, planning delivery across parallel projects, and building reusable templates and workflows so the whole team ships faster without compromising craft.</p>
         </div>
       </div>
 
@@ -782,8 +1053,15 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         <div class="skill-marquee-label">Creative Practice</div>
         <div class="marquee">
           <div class="marquee-track">
-            <span>Motion Graphics <span class="sep">·</span> Brand Identity <span class="sep">·</span> 2D Animation <span class="sep">·</span> Visual Storytelling <span class="sep">·</span> Typography <span class="sep">·</span> Video Editing <span class="sep">·</span> Color Grading <span class="sep">·</span> E-Learning UX/UI Architecture <span class="sep">·</span> AI Roleplay Video <span class="sep">·</span> HTML Prototyping <span class="sep">·</span> Vendor &amp; Asset Management <span class="sep">·</span> <b>After Effects</b> <span class="sep">·</span> <b>Premiere Pro</b> <span class="sep">·</span> <b>Illustrator</b> <span class="sep">·</span> <b>Photoshop</b> <span class="sep">·</span> <b>Cinema 4D</b> <span class="sep">·</span> <b>Figma</b> <span class="sep">·</span> <b>Audition</b> <span class="sep">·</span> <b>Blender</b> <span class="sep">·</span> <b>Lottie Animation</b> <span class="sep">·</span> <b>SVG</b> <span class="sep">·</span> <b>AWS Multimedia Content Management</b> <span class="sep">·</span></span>
-            <span aria-hidden="true">Motion Graphics <span class="sep">·</span> Brand Identity <span class="sep">·</span> 2D Animation <span class="sep">·</span> Visual Storytelling <span class="sep">·</span> Typography <span class="sep">·</span> Video Editing <span class="sep">·</span> Color Grading <span class="sep">·</span> E-Learning UX/UI Architecture <span class="sep">·</span> AI Roleplay Video <span class="sep">·</span> HTML Prototyping <span class="sep">·</span> Vendor &amp; Asset Management <span class="sep">·</span> <b>After Effects</b> <span class="sep">·</span> <b>Premiere Pro</b> <span class="sep">·</span> <b>Illustrator</b> <span class="sep">·</span> <b>Photoshop</b> <span class="sep">·</span> <b>Cinema 4D</b> <span class="sep">·</span> <b>Figma</b> <span class="sep">·</span> <b>Audition</b> <span class="sep">·</span> <b>Blender</b> <span class="sep">·</span> <b>Lottie Animation</b> <span class="sep">·</span> <b>SVG</b> <span class="sep">·</span> <b>AWS Multimedia Content Management</b> <span class="sep">·</span></span>
+            <span>Motion Graphics <span class="sep">·</span> Brand Identity <span class="sep">·</span> 2D Animation <span class="sep">·</span> Visual Storytelling <span class="sep">·</span> Typography <span class="sep">·</span> Video Editing <span class="sep">·</span> Color Grading <span class="sep">·</span> E-Learning UX/UI Architecture <span class="sep">·</span> AI Roleplay Video <span class="sep">·</span> HTML Prototyping <span class="sep">·</span> Vendor &amp; Asset Management <span class="sep">·</span> Team Leadership &amp; Mentoring <span class="sep">·</span></span>
+            <span aria-hidden="true">Motion Graphics <span class="sep">·</span> Brand Identity <span class="sep">·</span> 2D Animation <span class="sep">·</span> Visual Storytelling <span class="sep">·</span> Typography <span class="sep">·</span> Video Editing <span class="sep">·</span> Color Grading <span class="sep">·</span> E-Learning UX/UI Architecture <span class="sep">·</span> AI Roleplay Video <span class="sep">·</span> HTML Prototyping <span class="sep">·</span> Vendor &amp; Asset Management <span class="sep">·</span> Team Leadership &amp; Mentoring <span class="sep">·</span></span>
+          </div>
+        </div>
+        <div class="skill-marquee-label tools-label">Tools &amp; Software</div>
+        <div class="marquee">
+          <div class="marquee-track rev">
+            <span><b>After Effects</b> <span class="sep">·</span> <b>Premiere Pro</b> <span class="sep">·</span> <b>Illustrator</b> <span class="sep">·</span> <b>Photoshop</b> <span class="sep">·</span> <b>Cinema 4D</b> <span class="sep">·</span> <b>Figma</b> <span class="sep">·</span> <b>Audition</b> <span class="sep">·</span> <b>Blender</b> <span class="sep">·</span> <b>Lottie Animation</b> <span class="sep">·</span> <b>SVG</b> <span class="sep">·</span> <b>AWS Multimedia Content Management</b> <span class="sep">·</span></span>
+            <span aria-hidden="true"><b>After Effects</b> <span class="sep">·</span> <b>Premiere Pro</b> <span class="sep">·</span> <b>Illustrator</b> <span class="sep">·</span> <b>Photoshop</b> <span class="sep">·</span> <b>Cinema 4D</b> <span class="sep">·</span> <b>Figma</b> <span class="sep">·</span> <b>Audition</b> <span class="sep">·</span> <b>Blender</b> <span class="sep">·</span> <b>Lottie Animation</b> <span class="sep">·</span> <b>SVG</b> <span class="sep">·</span> <b>AWS Multimedia Content Management</b> <span class="sep">·</span></span>
           </div>
         </div>
       </div>
@@ -797,7 +1075,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         <div>
           <div class="eyebrow">Get in touch</div>
           <div class="mask-reveal reveal"><h2>Let's build something people actually use.</h2></div>
-          <p class="contact-sub">Open exclusively to full-time opportunities — not available for freelance or collaboration engagements.</p>
+          <p class="contact-sub">Currently open to full-time Senior / Lead Motion Design roles — let's talk about how motion can make your product and enablement content land.</p>
         </div>
 
         <div class="contact-grid">
@@ -828,8 +1106,15 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   <div class="wrap">
     <span>© 2026 Tushar Kale — Pune, India</span>
     <span>Motion Design · AI Video · SaaS</span>
+    <a class="to-top" href="#top">Back to top ↑</a>
   </div>
 </footer>
+
+<div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-label="Project video" aria-hidden="true">
+  <button class="video-modal-close" type="button" aria-label="Close video">×</button>
+  <div class="video-modal-box" id="videoModalBox"></div>
+  <a class="video-modal-link" id="videoModalLink" href="#" target="_blank" rel="noopener">View full project on Behance ↗</a>
+</div>
 
 <script>
 /* ── NAV SCROLL STATE ── */
@@ -869,13 +1154,61 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   els.forEach(el => obs.observe(el));
 })();
 
-/* ── AI WORKFLOW: ANIMATED PIPELINE ── */
+/* ── AI WORKFLOW: INTERACTIVE PIPELINE ── */
 (function () {
   const flow = document.getElementById('flowSteps');
   if (!flow) return;
+  const steps = [...flow.querySelectorAll('.flow-step')];
+  const fill = flow.querySelector('.flow-line-fill');
+  const detail = document.getElementById('flowDetail');
+  const fdIn = document.getElementById('fdIn'), fdOut = document.getElementById('fdOut');
+  const fdTools = document.getElementById('fdTools'), fdDesc = document.getElementById('fdDesc');
+  const autoBtn = document.getElementById('flowAuto'), replayBtn = document.getElementById('flowReplay');
+  const data = [
+    { in: 'Client brief & product notes', out: 'Story angle & script draft', tools: 'Claude · Gemini',
+      desc: 'I shape the brief into a clear narrative — key message, audience and a first script to react to.' },
+    { in: 'Script beats', out: 'Moodboards & styleframes', tools: 'Claude · Google Flow Image Gen',
+      desc: 'Visual directions are explored fast, so the client signs off on a look before any animation starts.' },
+    { in: 'Approved styleframes', out: 'AI video plates & B-roll', tools: 'Google Flow (Veo) · Runway',
+      desc: 'Generated footage fills scenes that would be slow or costly to animate from scratch.' },
+    { in: 'Final script', out: 'Voiceover takes', tools: 'ElevenLabs',
+      desc: 'Natural VO is produced and revised in minutes, so timing can be locked early.' },
+    { in: 'Plates, VO & brand assets', out: 'Final on-brand video', tools: 'After Effects · Premiere Pro',
+      desc: 'Everything comes together in After Effects — motion design, typography and brand polish by hand.' }
+  ];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = -1, timer = null, playing = !reduced;
+
+  function show(i) {
+    current = i;
+    steps.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-selected', k === i); });
+    if (fill) fill.style.setProperty('--fill', (2 + (i / (steps.length - 1)) * 94) + '%');
+    detail.classList.add('swap');
+    setTimeout(() => {
+      const d = data[i];
+      fdIn.textContent = d.in; fdOut.textContent = d.out; fdTools.textContent = d.tools; fdDesc.textContent = d.desc;
+      detail.classList.remove('swap');
+    }, 220);
+  }
+  function setPlaying(p) {
+    playing = p;
+    autoBtn.setAttribute('aria-pressed', p);
+    autoBtn.textContent = p ? '❚❚ Pause' : '▶ Auto-play';
+    clearInterval(timer);
+    if (p) timer = setInterval(() => show((current + 1) % steps.length), 3200);
+  }
+  steps.forEach((s, i) => s.addEventListener('click', () => { setPlaying(false); show(i); }));
+  autoBtn.addEventListener('click', () => setPlaying(!playing));
+  replayBtn.addEventListener('click', () => { show(0); setPlaying(true); });
+
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) { flow.classList.add('animate'); obs.unobserve(flow); }
+      if (entry.isIntersecting) {
+        flow.classList.add('animate');
+        show(0);
+        setPlaying(!reduced);
+        obs.unobserve(flow);
+      }
     });
   }, { threshold: 0.3 });
   obs.observe(flow);
@@ -892,13 +1225,14 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
       const el = entry.target;
       const target = parseInt(el.dataset.target, 10);
       const suffix = el.dataset.suffix || '';
-      if (reduced) { el.textContent = target + suffix; obs.unobserve(el); return; }
+      const prefix = el.dataset.prefix || '';
+      if (reduced) { el.textContent = prefix + target + suffix; obs.unobserve(el); return; }
       const duration = 1100;
       const start = performance.now();
       function step(now) {
         const p = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(eased * target) + suffix;
+        el.textContent = prefix + Math.round(eased * target) + suffix;
         if (p < 1) requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
@@ -928,40 +1262,179 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasFineHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-/* ── HERO SHAPE SCRUBBER ── */
+/* ── HERO SHAPE TIMELINE (AE-style) ── */
 (function () {
   const morph = document.getElementById('heroMorph');
-  const dots = document.querySelectorAll('.hero-morph-dot');
-  if (!morph || !dots.length) return;
-  const shapes = {
-    circle:   'polygon(98.00% 50.00%, 95.65% 64.83%, 88.83% 78.21%, 78.21% 88.83%, 64.83% 95.65%, 50.00% 98.00%, 35.17% 95.65%, 21.79% 88.83%, 11.17% 78.21%, 4.35% 64.83%, 2.00% 50.00%, 4.35% 35.17%, 11.17% 21.79%, 21.79% 11.17%, 35.17% 4.35%, 50.00% 2.00%, 64.83% 4.35%, 78.21% 11.17%, 88.83% 21.79%, 95.65% 35.17%)',
-    triangle: 'polygon(77.71% 50.00%, 84.11% 61.08%, 83.03% 74.00%, 67.44% 74.00%, 57.80% 74.00%, 50.00% 74.00%, 42.20% 74.00%, 32.56% 74.00%, 16.97% 74.00%, 15.89% 61.08%, 22.29% 50.00%, 26.66% 42.42%, 30.48% 35.82%, 34.56% 28.75%, 40.02% 19.29%, 50.00% 2.00%, 59.98% 19.29%, 65.44% 28.75%, 69.52% 35.82%, 73.34% 42.42%)',
-    square:   'polygon(83.94% 50.00%, 83.94% 61.03%, 83.94% 74.66%, 74.66% 83.94%, 61.03% 83.94%, 50.00% 83.94%, 38.97% 83.94%, 25.34% 83.94%, 16.06% 74.66%, 16.06% 61.03%, 16.06% 50.00%, 16.06% 38.97%, 16.06% 25.34%, 25.34% 16.06%, 38.97% 16.06%, 50.00% 16.06%, 61.03% 16.06%, 74.66% 16.06%, 83.94% 25.34%, 83.94% 38.97%)',
-    pentagon: 'polygon(90.83% 50.00%, 86.93% 62.00%, 83.03% 74.00%, 78.21% 88.83%, 62.62% 88.83%, 50.00% 88.83%, 37.38% 88.83%, 21.79% 88.83%, 16.97% 74.00%, 13.07% 62.00%, 9.17% 50.00%, 4.35% 35.17%, 16.97% 26.00%, 27.17% 18.58%, 37.38% 11.17%, 50.00% 2.00%, 62.62% 11.17%, 72.83% 18.58%, 83.03% 26.00%, 95.65% 35.17%)',
-    hexagon:  'polygon(91.57% 50.00%, 91.57% 63.51%, 86.81% 76.75%, 74.57% 83.82%, 63.13% 90.42%, 50.00% 98.00%, 36.87% 90.42%, 25.43% 83.82%, 13.19% 76.75%, 8.43% 63.51%, 8.43% 50.00%, 8.43% 36.49%, 13.19% 23.25%, 25.43% 16.18%, 36.87% 9.58%, 50.00% 2.00%, 63.13% 9.58%, 74.57% 16.18%, 86.81% 23.25%, 91.57% 36.49%)',
-    star:     'polygon(77.00% 50.00%, 69.17% 56.23%, 71.85% 65.87%, 78.21% 88.83%, 58.34% 75.68%, 50.00% 70.16%, 41.66% 75.68%, 21.79% 88.83%, 28.15% 65.87%, 30.83% 56.23%, 23.00% 50.00%, 4.35% 35.17%, 28.15% 34.13%, 38.15% 33.69%, 41.66% 24.32%, 50.00% 2.00%, 58.34% 24.32%, 61.85% 33.69%, 71.85% 34.13%, 95.65% 35.17%)'
+  const track = document.getElementById('timelineTrack');
+  const playhead = document.getElementById('timelinePlayhead');
+  const timeEl = document.getElementById('timelineTime');
+  if (!morph || !track) return;
+  const raw = {
+    circle:   '98.00 50.00,95.65 64.83,88.83 78.21,78.21 88.83,64.83 95.65,50.00 98.00,35.17 95.65,21.79 88.83,11.17 78.21,4.35 64.83,2.00 50.00,4.35 35.17,11.17 21.79,21.79 11.17,35.17 4.35,50.00 2.00,64.83 4.35,78.21 11.17,88.83 21.79,95.65 35.17',
+    triangle: '77.71 50.00,84.11 61.08,83.03 74.00,67.44 74.00,57.80 74.00,50.00 74.00,42.20 74.00,32.56 74.00,16.97 74.00,15.89 61.08,22.29 50.00,26.66 42.42,30.48 35.82,34.56 28.75,40.02 19.29,50.00 2.00,59.98 19.29,65.44 28.75,69.52 35.82,73.34 42.42',
+    square:   '83.94 50.00,83.94 61.03,83.94 74.66,74.66 83.94,61.03 83.94,50.00 83.94,38.97 83.94,25.34 83.94,16.06 74.66,16.06 61.03,16.06 50.00,16.06 38.97,16.06 25.34,25.34 16.06,38.97 16.06,50.00 16.06,61.03 16.06,74.66 16.06,83.94 25.34,83.94 38.97',
+    pentagon: '90.83 50.00,86.93 62.00,83.03 74.00,78.21 88.83,62.62 88.83,50.00 88.83,37.38 88.83,21.79 88.83,16.97 74.00,13.07 62.00,9.17 50.00,4.35 35.17,16.97 26.00,27.17 18.58,37.38 11.17,50.00 2.00,62.62 11.17,72.83 18.58,83.03 26.00,95.65 35.17',
+    hexagon:  '91.57 50.00,91.57 63.51,86.81 76.75,74.57 83.82,63.13 90.42,50.00 98.00,36.87 90.42,25.43 83.82,13.19 76.75,8.43 63.51,8.43 50.00,8.43 36.49,13.19 23.25,25.43 16.18,36.87 9.58,50.00 2.00,63.13 9.58,74.57 16.18,86.81 23.25,91.57 36.49',
+    star:     '77.00 50.00,69.17 56.23,71.85 65.87,78.21 88.83,58.34 75.68,50.00 70.16,41.66 75.68,21.79 88.83,28.15 65.87,30.83 56.23,23.00 50.00,4.35 35.17,28.15 34.13,38.15 33.69,41.66 24.32,50.00 2.00,58.34 24.32,61.85 33.69,71.85 34.13,95.65 35.17'
   };
-  let resumeTimer = null;
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      const shape = shapes[dot.dataset.shape];
-      if (!shape) return;
-      // Remove the CSS animation entirely (not just pause it) before setting
-      // an inline clip-path — a paused CSS animation still "wins" the cascade
-      // over an inline style for the property it animates, so pausing alone
-      // would not visually show the chosen shape.
-      morph.classList.add('manual');
-      morph.style.clipPath = shape;
-      dots.forEach(d => d.classList.remove('active'));
-      dot.classList.add('active');
-      clearTimeout(resumeTimer);
-      resumeTimer = setTimeout(() => {
-        morph.classList.remove('manual');
-        morph.style.clipPath = '';
-        dots.forEach(d => d.classList.remove('active'));
-      }, 4500);
-    });
+  const parse = str => str.split(',').map(p => p.trim().split(' ').map(Number));
+  const order = ['circle','triangle','square','pentagon','hexagon','star','circle'];
+  const stops = [0, 0.16, 0.33, 0.5, 0.66, 0.83, 1];
+  const keys = order.map(n => parse(raw[n]));
+  const DURATION = 26000; // same 26s loop as before
+  const ease = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+  // keyframe diamonds (skip the duplicate end circle label but still show it)
+  const keyEls = order.map((name, i) => {
+    const k = document.createElement('button');
+    k.type = 'button'; k.className = 'timeline-key';
+    k.style.left = `calc(8px + (100% - 16px) * ${stops[i]})`;
+    k.setAttribute('aria-label', 'Keyframe: ' + name);
+    k.title = name.charAt(0).toUpperCase() + name.slice(1);
+    k.addEventListener('pointerdown', e => e.stopPropagation());
+    k.addEventListener('click', () => { pause(); setT(stops[i]); scheduleResume(); });
+    track.appendChild(k);
+    return k;
   });
+
+  function shapeAt(t) {
+    let i = 0;
+    while (i < stops.length - 2 && t > stops[i + 1]) i++;
+    const local = ease(Math.min(1, Math.max(0, (t - stops[i]) / (stops[i + 1] - stops[i]))));
+    const A = keys[i], B = keys[i + 1];
+    return 'polygon(' + A.map((p, j) =>
+      (p[0] + (B[j][0] - p[0]) * local).toFixed(2) + '% ' + (p[1] + (B[j][1] - p[1]) * local).toFixed(2) + '%'
+    ).join(', ') + ')';
+  }
+
+  let t = 0, playing = true, last = null, resumeTimer = null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  morph.classList.add('js-driven');
+
+  function render() {
+    morph.style.clipPath = shapeAt(t);
+    playhead.style.left = `calc(8px + (100% - 16px) * ${t})`;
+    const secs = t * DURATION / 1000;
+    const frames = Math.floor((secs % 1) * 24);
+    timeEl.textContent = '0:00:' + String(Math.floor(secs)).padStart(2, '0') + ':' + String(frames).padStart(2, '0');
+    track.setAttribute('aria-valuenow', Math.round(t * 100));
+    keyEls.forEach((k, i) => k.classList.toggle('active', Math.abs(stops[i] - t) < 0.012));
+  }
+  function setT(v) { t = Math.min(1, Math.max(0, v)); render(); }
+  function pause() { playing = false; clearTimeout(resumeTimer); }
+  function scheduleResume() {
+    clearTimeout(resumeTimer);
+    if (reduced) return;
+    resumeTimer = setTimeout(() => { playing = true; last = null; }, 3500);
+  }
+  function loop(now) {
+    if (playing && !reduced) {
+      if (last !== null) { t += (now - last) / DURATION; if (t > 1) t -= 1; }
+      last = now;
+      render();
+    } else { last = null; }
+    requestAnimationFrame(loop);
+  }
+
+  // drag to scrub
+  function tFromEvent(e) {
+    const r = track.getBoundingClientRect();
+    return (e.clientX - r.left - 8) / (r.width - 16);
+  }
+  let dragging = false;
+  track.addEventListener('pointerdown', e => {
+    dragging = true; track.setPointerCapture(e.pointerId); pause(); setT(tFromEvent(e));
+  });
+  track.addEventListener('pointermove', e => { if (dragging) setT(tFromEvent(e)); });
+  ['pointerup','pointercancel'].forEach(ev => track.addEventListener(ev, () => {
+    if (dragging) { dragging = false; scheduleResume(); }
+  }));
+  track.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault(); pause();
+      setT(t + (e.key === 'ArrowRight' ? 0.02 : -0.02));
+      scheduleResume();
+    }
+  });
+
+  render();
+  requestAnimationFrame(loop);
+})();
+
+/* ── HERO KINETIC WORD ── */
+(function () {
+  const el = document.getElementById('kineticWord');
+  if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Each word reads as "___ design for product & enablement teams."
+  const words = ['Motion', 'Video', 'Brand', 'Learning'];
+  let i = 0;
+  setInterval(() => {
+    el.classList.add('out');
+    setTimeout(() => {
+      i = (i + 1) % words.length;
+      el.textContent = words[i];
+      el.classList.remove('out');
+      el.classList.add('pre');
+      void el.offsetWidth; // restart from below
+      el.classList.remove('pre');
+    }, 560);
+  }, 2600);
+})();
+
+/* ── MOBILE NAV ── */
+(function () {
+  const nav = document.querySelector('.nav');
+  const btn = document.querySelector('.nav-toggle');
+  if (!nav || !btn) return;
+  function setOpen(open) {
+    nav.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open);
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  btn.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  nav.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('click', e => { if (!nav.contains(e.target)) setOpen(false); });
+})();
+
+/* ── VIDEO MODAL ──
+   Paste a YouTube or Vimeo link into a project's data-video="" attribute.
+   Empty = the card keeps opening Behance as before. */
+(function () {
+  const modal = document.getElementById('videoModal');
+  const box = document.getElementById('videoModalBox');
+  const link = document.getElementById('videoModalLink');
+  if (!modal) return;
+  let lastFocus = null;
+  function embedUrl(url) {
+    let m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+    if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&rel=0&modestbranding=1';
+    m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
+    if (m) return 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1' + (m[2] ? '&h=' + m[2] : '');
+    return null;
+  }
+  function open(src, behance) {
+    lastFocus = document.activeElement;
+    box.innerHTML = '<iframe src="' + src + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Project video"></iframe>';
+    link.href = behance;
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    modal.querySelector('.video-modal-close').focus();
+  }
+  function close() {
+    modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    setTimeout(() => { box.innerHTML = ''; }, 300); // stops playback
+    if (lastFocus) lastFocus.focus();
+  }
+  document.querySelectorAll('.case-thumb[data-video]').forEach(thumb => {
+    const src = embedUrl(thumb.dataset.video.trim());
+    if (!src) { thumb.dataset.cursor = 'Open'; return; }
+    thumb.addEventListener('click', e => { e.preventDefault(); open(src, thumb.href); });
+  });
+  modal.querySelector('.video-modal-close').addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
 })();
 
 /* ── CURSOR TAG ── */
@@ -974,7 +1447,7 @@ const hasFineHover = window.matchMedia('(hover: hover) and (pointer: fine)').mat
   });
   document.querySelectorAll('[data-cursor]').forEach(el => {
     el.addEventListener('mouseenter', () => {
-      tag.textContent = el.dataset.cursor + (el.dataset.cursor === 'Open' ? ' ↗' : ' →');
+      tag.textContent = el.dataset.cursor + (el.dataset.cursor === 'Play' ? ' ▶' : ' ↗');
       tag.classList.add('show');
     });
     el.addEventListener('mouseleave', () => tag.classList.remove('show'));
